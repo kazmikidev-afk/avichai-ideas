@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1b1f3b">
+<link rel="manifest" href="manifest.webmanifest">
 <title>כמה שאלות</title>
 <style>
 *{box-sizing:border-box}
@@ -34,10 +35,12 @@ audio{width:100%;margin-top:8px}
 .small{font-size:13px;color:#8a90d0;margin-top:14px}
 pre{white-space:pre-wrap;background:#1b1f3b;border-radius:12px;padding:12px;font-size:14px;max-height:260px;overflow:auto;direction:rtl}
 .hide{display:none}
+#inst{display:none;margin:0 0 12px}
 </style>
 </head>
 <body>
 <div class="app">
+<div id="inst"><button class="sec" id="ib">הוסף לדף הבית</button></div>
 <div class="bar"><i id="pb"></i></div>
 <div id="v"></div>
 </div>
@@ -121,6 +124,12 @@ async function done(){
  const ad=document.getElementById('ad');
  for(let i=0;i<Q.length;i++){const b=await getA(i);if(b){const u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download='שאלה-'+(i+1)+'.'+(b.type.includes('mp4')?'m4a':'webm');l.className='skip';l.textContent='הורדת הקלטה '+(i+1);ad.appendChild(l)}}
 }
+let dp;
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const sa=window.matchMedia('(display-mode: standalone)').matches;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;if(!sa)document.getElementById('inst').style.display='block'});
+document.getElementById('ib').onclick=async()=>{if(dp){dp.prompt();await dp.userChoice;dp=null;document.getElementById('inst').style.display='none'}};
+addEventListener('appinstalled',()=>{document.getElementById('inst').style.display='none'});
 render();
 </script>
 </body>
