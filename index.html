@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1b1f3b">
+<title>כמה שאלות</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:#1b1f3b;color:#f2f3ff;min-height:100vh;display:flex;justify-content:center}
+.app{width:100%;max-width:560px;padding:16px 16px 40px}
+.bar{height:8px;background:#2f3563;border-radius:8px;overflow:hidden;margin:4px 0 18px}
+.bar i{display:block;height:100%;width:0;background:#7cf5c2;transition:width .3s}
+.card{background:#262b55;border-radius:18px;padding:20px}
+h1{font-size:24px;margin:0 0 10px}
+h2{font-size:21px;line-height:1.4;margin:0 0 10px}
+p{line-height:1.6;margin:8px 0;color:#d6d9ff}
+.hint{font-size:15px;color:#aab0ee}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{border:2px solid #4a529a;background:transparent;color:#f2f3ff;border-radius:24px;padding:10px 16px;font-size:16px;cursor:pointer}
+.chip.on{background:#7cf5c2;color:#12163a;border-color:#7cf5c2;font-weight:700}
+textarea{width:100%;min-height:110px;border-radius:12px;border:2px solid #4a529a;background:#1b1f3b;color:#fff;font-size:17px;padding:12px;font-family:inherit;resize:vertical}
+.row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+button.main{flex:1;border:0;border-radius:14px;padding:15px;font-size:18px;font-weight:700;background:#7cf5c2;color:#12163a;cursor:pointer}
+button.sec{border:2px solid #4a529a;background:transparent;color:#f2f3ff;border-radius:14px;padding:13px 16px;font-size:16px;cursor:pointer}
+button:disabled{opacity:.4}
+.mic{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.rec{background:#ff5d7a;color:#fff;border:0;border-radius:24px;padding:11px 18px;font-size:16px;cursor:pointer}
+.rec.live{animation:p 1s infinite}
+@keyframes p{50%{opacity:.55}}
+audio{width:100%;margin-top:8px}
+.skip{background:none;border:0;color:#aab0ee;font-size:15px;text-decoration:underline;cursor:pointer;padding:10px 0}
+.small{font-size:13px;color:#8a90d0;margin-top:14px}
+pre{white-space:pre-wrap;background:#1b1f3b;border-radius:12px;padding:12px;font-size:14px;max-height:260px;overflow:auto;direction:rtl}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="bar"><i id="pb"></i></div>
+<div id="v"></div>
+</div>
+<script>
+const Q=[
+{t:'איך אתה מתכונן למבחן היום?',h:'אפשר לסמן כמה.',multi:1,o:['קורא את החומר','מסכם','פותר דפים','שואל את אבא','מסתכל ביוטיוב','לא מתכונן עד הרגע האחרון']},
+{t:'מה הכי מעצבן בלימודים בבית?',h:'גם "הכל" זו תשובה. אין תשובה לא נכונה.'},
+{t:'כשאתה לומד משהו לבד (יוטיוב, פורומים, ניסוי), איך אתה יודע שהבנת?',h:'תשובה קצרה. מעניין אותנו איך אתה עושה את זה.'},
+{t:'רעיון: אפליקציה שמראה לך מה כדאי לעשות היום ובאיזה סדר. איך היית רוצה שהיא תיראה?',h:'או הצעה משלך.',o:['רשימה קצרה של 3 משימות','לוח זמנים של היום','כמו משחק, עם שלבים ונקודות','משהו אחר']},
+{t:'רעיון: מורה שלא נותן תשובה מיד אלא שואל שאלות שמובילות אותך. כמה זה נשמע לך טוב?',h:'1 זה ממש לא, 5 זה מעולה. ולמה?',o:['1','2','3','4','5']},
+{t:'רעיון: לפני כל תרגול אתה מנחש כמה תצליח, ואחרי בודקים כמה צדקת. עוזר או מעצבן?',h:'ומה היית משנה?',o:['עוזר','מעצבן','תלוי']},
+{t:'רעיון: זמן קבוע ביום שבו עוצרים הכל ולומדים, ואחריו זמן חופשי, כולל משחקים, בלי ויכוח. מה אתה חושב?',h:'באיזו שעה זה הכי מתאים לך, ומה יהפוך את העצירה לקלה יותר?'},
+{t:'מה היית רוצה שיהיה לך כשהזמן נגמר ויש מעבר ללימוד?',h:'מה הכי חשוב לך?',multi:1,o:['זמן מחשב','טלוויזיה','יוטיוב','טלפון','יציאה לחברים','כדורגל']},
+{t:'כל כמה זמן הייתי רוצה לקבל שאלה קצרה על איך הלך?',h:'ובאיזו צורה: הודעה, באפליקציה, או שיחה עם אבא.',o:['כל יום','פעמיים בשבוע','פעם בשבוע','לא רוצה']},
+{t:'על מה היית רוצה ללמוד, גם אם זה לא קשור לבית הספר?',h:'אפשר לסמן כמה. מה מהם היית מנסה ראשון?',multi:1,o:['עיצוב משחקים','תכנות','חיות','אנימה וציור','מוזיקה','חלל','טכנולוגיה']},
+{t:'אילו שאלות היית רוצה שהמורה יידע לענות עליהן?',h:'כל שאלה שעלתה לך השבוע ולא היה למי לשאול.'},
+{t:'מה יגרום לך להפסיק להשתמש במשהו כזה אחרי שבוע?',h:'תהיה כנה. זה בדיוק מה שאנחנו רוצים לדעת.'},
+{t:'מה אתה רוצה לשנות ברעיון הזה, או להוסיף?',h:'כל דבר. אפשר גם להגיד שזה רעיון גרוע.'}
+];
+const KEY='avichai-q.v1';
+let S={i:-1,a:Q.map(()=>({c:[],x:''}))};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.a&&s.a.length==Q.length)S=s}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+// audio in IndexedDB
+let db;const dbp=new Promise(r=>{try{const q=indexedDB.open('avichai-q',1);q.onupgradeneeded=()=>q.result.createObjectStore('r');q.onsuccess=()=>{db=q.result;r()};q.onerror=()=>r()}catch(e){r()}});
+const mem={};
+async function putA(i,b){mem[i]=b;await dbp;if(!db)return;db.transaction('r','readwrite').objectStore('r').put(b,i)}
+async function getA(i){if(mem[i])return mem[i];await dbp;if(!db)return null;return new Promise(r=>{const q=db.transaction('r').objectStore('r').get(i);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)})}
+async function delA(i){delete mem[i];await dbp;if(db)db.transaction('r','readwrite').objectStore('r').delete(i)}
+const v=document.getElementById('v'),pb=document.getElementById('pb');
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function go(i){S.i=i;save();render()}
+function render(){
+ pb.style.width=(S.i<0?0:Math.min(100,S.i/Q.length*100))+'%';
+ if(S.i<0){v.innerHTML=`<div class="card"><h1>היי אביחי 👋</h1><p>אבא בונה לך משהו, ורוצה שתהיה חלק מזה. כמה שאלות על רעיונות.</p><p>אין תשובות נכונות, והתשובות שלך משפיעות על מה שייבנה.</p><p>אפשר לדלג על כל שאלה. אפשר לענות בכתב או בהקלטה קולית.</p><p>מה שתכתוב לא ישמש נגדך ולא יעבור לציונים.</p><div class="row"><button class="main" id="st">${S.a.some(a=>a.x||a.c.length)?'ממשיכים':'מתחילים'}</button></div></div>`;
+  document.getElementById('st').onclick=()=>go(S.a.some(a=>a.x||a.c.length)?firstOpen():0);return}
+ if(S.i>=Q.length){done();return}
+ const q=Q[S.i],a=S.a[S.i];
+ v.innerHTML=`<div class="card"><p class="hint">שאלה ${S.i+1} מתוך ${Q.length}</p><h2>${esc(q.t)}</h2><p class="hint">${esc(q.h||'')}</p>
+ ${q.o?`<div class="chips">${q.o.map(o=>`<button class="chip${a.c.includes(o)?' on':''}" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`:''}
+ <textarea id="tx" placeholder="${q.o?'רוצה להוסיף משהו? (לא חובה)':'כותבים כאן'}">${esc(a.x)}</textarea>
+ <div class="mic"><button class="rec" id="rc">🎤 הקלטה</button><span id="rs" class="hint"></span></div><div id="au"></div>
+ <div class="row"><button class="sec" id="bk">חזרה</button><button class="main" id="nx">${S.i==Q.length-1?'סיום':'הבא'}</button></div>
+ <button class="skip" id="sk">לדלג על השאלה</button></div>`;
+ v.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const o=b.dataset.o,c=a.c;if(q.multi){const k=c.indexOf(o);k<0?c.push(o):c.splice(k,1)}else{a.c=c.includes(o)?[]:[o]}save();render()});
+ const tx=document.getElementById('tx');tx.oninput=()=>{a.x=tx.value;save()};
+ document.getElementById('bk').onclick=()=>go(S.i-1);
+ document.getElementById('nx').onclick=()=>go(S.i+1);
+ document.getElementById('sk').onclick=()=>go(S.i+1);
+ showAudio(S.i);setupRec(S.i);
+}
+const firstOpen=()=>{const k=S.a.findIndex(a=>!a.x&&!a.c.length);return k<0?Q.length:k};
+async function showAudio(i){const b=await getA(i);const el=document.getElementById('au');if(!el||S.i!==i)return;if(b){const u=URL.createObjectURL(b);el.innerHTML=`<audio controls src="${u}"></audio><button class="skip" id="da">מחיקת ההקלטה</button>`;document.getElementById('da').onclick=async()=>{await delA(i);S.a[i].r=0;save();showAudio(i)}}else el.innerHTML=''}
+function setupRec(i){
+ const rc=document.getElementById('rc'),rs=document.getElementById('rs');let mr,ch=[],live=false;
+ rc.onclick=async()=>{
+  if(live){mr.stop();return}
+  if(!navigator.mediaDevices||!window.MediaRecorder){rs.textContent='ההקלטה לא נתמכת בדפדפן הזה. אפשר לכתוב.';return}
+  try{const st=await navigator.mediaDevices.getUserMedia({audio:true});mr=new MediaRecorder(st);ch=[];
+   mr.ondataavailable=e=>ch.push(e.data);
+   mr.onstop=async()=>{live=false;st.getTracks().forEach(t=>t.stop());rc.classList.remove('live');rc.textContent='🎤 הקלטה חדשה';rs.textContent='נשמר';const b=new Blob(ch,{type:mr.mimeType||'audio/webm'});await putA(i,b);S.a[i].r=1;S.a[i].m=b.type;save();showAudio(i)};
+   mr.start();live=true;rc.classList.add('live');rc.textContent='⏹ עצירה';rs.textContent='מקליט...'}
+  catch(e){rs.textContent='אין הרשאה למיקרופון. אפשר לכתוב.'}}
+}
+function summary(){return 'תשובות של אביחי\n\n'+Q.map((q,i)=>{const a=S.a[i];const t=[a.c.join(', '),a.x].filter(Boolean).join(' | ');return (i+1)+'. '+q.t+'\n'+(t||'(דילג)')+(a.r?'\n[יש הקלטה]':'')}).join('\n\n')}
+async function done(){
+ pb.style.width='100%';
+ v.innerHTML=`<div class="card"><h1>סיימת, תודה! 🙌</h1><p>עכשיו שולחים את התשובות לאבא. הוא יראה אותן, ויראה לך מה הלך עם הרעיונות שלך.</p><pre id="sm"></pre>
+ <div class="row"><button class="main" id="sh">שליחה לאבא</button><button class="sec" id="cp">העתקה</button></div>
+ <div class="row" id="ad"></div>
+ <div class="row"><button class="sec" id="ed">חזרה לתשובות</button></div>
+ <p class="small">התשובות נשמרות רק בטלפון הזה עד שאתה שולח.</p></div>`;
+ document.getElementById('sm').textContent=summary();
+ document.getElementById('ed').onclick=()=>go(0);
+ document.getElementById('cp').onclick=async e=>{try{await navigator.clipboard.writeText(summary());e.target.textContent='הועתק'}catch(x){}};
+ document.getElementById('sh').onclick=async()=>{
+  const files=[];for(let i=0;i<Q.length;i++){const b=await getA(i);if(b){const ext=(b.type.includes('mp4')?'m4a':b.type.includes('ogg')?'ogg':'webm');files.push(new File([b],'שאלה-'+(i+1)+'.'+ext,{type:b.type}))}}
+  try{if(files.length&&navigator.canShare&&navigator.canShare({files})){await navigator.share({text:summary(),files})}
+   else if(navigator.share){await navigator.share({text:summary()})}
+   else{await navigator.clipboard.writeText(summary());alert('הועתק. הדביקו בהודעה לאבא.')}}catch(e){}};
+ const ad=document.getElementById('ad');
+ for(let i=0;i<Q.length;i++){const b=await getA(i);if(b){const u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download='שאלה-'+(i+1)+'.'+(b.type.includes('mp4')?'m4a':'webm');l.className='skip';l.textContent='הורדת הקלטה '+(i+1);ad.appendChild(l)}}
+}
+render();
+</script>
+</body>
+</html>
